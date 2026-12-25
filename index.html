@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Замовлення АКБ</title>
+<meta name="claude:search" content="Облік замовлень акумуляторів (АКБ): картки замовлень за датою з клієнтом, моделлю, ємністю, кількістю, елементами, ціною, авансом і статусом. Усі поля редагуються прямо на картці, є підсумки. Схоже на CRM для майстерні.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f7f8;--fg:#14232b;--mut:#71818a;--card:#fff;--bd:#e2eaed;--tile:#f0f5f6;--ac:#0d9488;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1418;--fg:#e8f1f3;--mut:#9aabb2;--card:#142126;--bd:#263940;--tile:#1b2b31;--ac:#2dd4bf;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171}}
+:root[data-theme="dark"]{--bg:#0c1418;--fg:#e8f1f3;--mut:#9aabb2;--card:#142126;--bd:#263940;--tile:#1b2b31;--ac:#2dd4bf;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box}
+body{margin:0;padding:18px max(14px,env(safe-area-inset-right)) 28px max(14px,env(safe-area-inset-left));background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:860px;margin-inline:auto}
+h1{font-size:clamp(23px,5vw,30px);letter-spacing:-.7px;margin:4px 0 4px;font-weight:800}
+h1:after{content:"";display:block;width:46px;height:4px;border-radius:8px;background:var(--ac);margin-top:9px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 14px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px 12px;text-align:left;box-shadow:0 4px 16px rgba(12,35,45,.035)}
+.stat b{display:block;font-size:clamp(19px,4vw,24px);letter-spacing:-.5px;font-weight:800;overflow-wrap:anywhere}
+.stat small{color:var(--mut);font-size:12px;display:block;margin-top:3px}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:13px;padding:10px 14px;min-height:44px;cursor:pointer;transition:transform .12s,filter .12s}
+button:active{transform:scale(.985)}
+button.p{background:var(--ac);border-color:var(--ac);color:#062c2a;font-weight:750;width:100%;padding:14px;box-shadow:0 5px 14px color-mix(in srgb,var(--ac) 22%,transparent)}
+button.d{color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--warn);border-radius:20px;padding:15px;margin:13px 0;box-shadow:0 5px 18px rgba(12,35,45,.045)}
+.card.ok{border-left-color:var(--ok)}
+.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.num{background:color-mix(in srgb,var(--ac) 15%,var(--card));color:var(--ac);border-radius:11px;width:34px;height:34px;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.name{font-size:18px;font-weight:750;letter-spacing:-.3px;flex:1;min-width:100px}
+.date{color:var(--mut);font-size:13px;margin-left:auto}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.chip{background:var(--tile);border:1px solid var(--bd);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{background:var(--tile);border:1px solid var(--bd);border-radius:13px;padding:10px;text-align:left}
+.tile small{display:block;color:var(--mut);font-size:11px;margin-bottom:3px}
+.tile b{font-size:16px;font-weight:750;overflow-wrap:anywhere}
+.bar{height:7px;border-radius:8px;background:var(--tile);margin:13px 0 5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--warn);border-radius:8px;transition:width .25s}
+.bar i.full{background:var(--ok)}
+.cap{font-size:12px;color:var(--mut)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.fld{min-width:0}.fld label{display:block;font-size:12px;color:var(--mut);margin-bottom:5px;font-weight:600}
+.fld.w{grid-column:1/3}
+input,select{width:100%;min-width:0;padding:11px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--fg);font:inherit;min-height:44px;outline:none}
+input:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 15%,transparent)}
+.inl{display:flex;gap:6px}.inl button{white-space:nowrap;padding:8px 10px;font-size:12px}
+.acts{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+.acts button{flex:1;min-width:100px}
+.acts a{flex:1;min-width:100px;text-align:center;padding:11px;border:1px solid var(--bd);border-radius:13px;text-decoration:none;color:var(--ac);background:var(--tile);font-weight:700}
+form{display:none;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin:13px 0;box-shadow:0 8px 24px rgba(12,35,45,.05)}
+form.on{display:block}
+form label{display:block;font-size:12px;color:var(--mut);margin:9px 0 5px;font-weight:600}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#msg{color:var(--bad);font-size:13px;margin:8px 0}
+.row2{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.row2 b{text-align:right}
+.okc{color:var(--ok)}.warnc{color:var(--warn)}
+#cs{border-radius:14px;font-weight:650;background:var(--card)}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.card{padding:18px}}
+@media(max-width:360px){body{padding-inline:10px}.card{padding:12px}.date{width:100%;margin-left:44px}.fields{gap:7px}}
+</style>
+</head>
+<body>
+<h1>🔋 Замовлення АКБ</h1>\n<div style="color:var(--mut);font-size:13px;margin:7px 0 0">Облік замовлень · комплектуючих · оплат</div>
+<div class="stats" id="stats"></div>
+<div id="msg"></div>
+<button class="p" id="add">+ Нове замовлення</button>
+<button id="cs" style="width:100%;margin-top:8px;padding:13px">📦 Корпуси і елементи</button>
+<div id="csbox"></div>
+
+<form id="f">
+ <div class="g">
+  <div><label>Дата</label><input type="date" id="date" required></div>
+  <div><label>Клієнт</label><input id="client" required></div>
+ </div>
+ <label>Модель АКБ</label><input id="model">
+ <label>Корпуси, шт</label><div class="g"><div><label>5S1P</label><select id="c5S1P"></select></div><div><label>5S2P</label><select id="c5S2P"></select></div><div><label>5S3P</label><select id="c5S3P"></select></div><div><label>5S4P</label><select id="c5S4P"></select></div></div>
+ <div class="g">
+  <div><label>Ємність, Аг</label><input type="number" id="cap" inputmode="numeric"></div>
+  <div></div>
+  <div><label>Ціна за шт., грн</label><input type="number" id="price" inputmode="numeric"></div>
+  <div><label>Аванс</label><input id="adv" placeholder="сума або «вся сума»"></div>
+  <div><label>Телефон</label><input type="tel" id="phone"></div>
+  <div><label>Месенджер</label><select id="msgr"><option></option><option>Viber</option><option>WhatsApp</option><option>Telegram</option><option>SMS</option></select></div>
+ </div>
+ <label>Статус</label><select id="status"><option></option><option>Нове</option><option>Виконано</option></select>
+ <div class="acts">
+  <button class="p" type="submit" style="width:auto;flex:2">Зберегти</button>
+  <button type="button" id="cancel">Скасувати</button>
+  <button type="button" class="d" id="del" style="display:none">Видалити</button>
+ </div>
+</form>
+
+<div id="list"></div>
+
+<script>
+let db=null, orders=[], editId=null, showDone=false, showCases=false;
+function caseType(o){if(o.caseType)return o.caseType;const p=(Number(o.cap)||0)/5;return Number.isInteger(p)&&p>0?'5S'+p+'P':'—'}
+function renderCases(act,need,got){
+ const b=$('#csbox');b.textContent='';
+ $('#cs').textContent='📦 Корпуси і елементи '+(showCases?'▲':'▼');
+ if(!showCases)return;
+ const m={};
+ act.forEach(o=>{const c0=cs(o);PT.forEach(t=>{const n0=Number(c0[t])||0;if(!n0)return;const r=m[t]||(m[t]={n:0,g:0});r.n+=n0;r.g+=Math.min(n0,Number((o.casesOrd||{})[t])||0)})});
+ const c=el('div','card');c.style.borderLeftColor='var(--ac)';
+ c.append(el('div','name','Корпуси · активні замовлення'));
+ const keys=PT.filter(t=>m[t]);
+ if(!keys.length)c.append(el('div','cap','Немає активних замовлень'));
+ keys.forEach(k=>{const r=m[k];const row=el('div','row2');row.append(el('span','',k),el('b',r.g>=r.n?'okc':'warnc','потрібно '+r.n+' шт · замовлено '+r.g+' шт'+(r.g<r.n?' · бракує '+(r.n-r.g):' ✓')));c.append(row)});
+ const h=el('div','name','Елементи Samsung 50S');h.style.marginTop='14px';c.append(h);
+ const row=el('div','row2');row.append(el('span','','Усього елементів'),el('b',got>=need?'okc':'warnc','потрібно '+need+' · замовлено '+got+(got<need?' · бракує '+(need-got):' ✓')));c.append(row);
+ b.append(c);
+}
+try{showDone=localStorage.getItem('showDone')==='1'}catch(e){}
+function doneHead(k){const b=el('button','p','✅ Виконані ('+k+') '+(showDone?'▲ згорнути':'▼ розгорнути'));b.style.cssText='margin-top:18px;background:var(--card);color:var(--fg);border-color:var(--bd)';b.onclick=()=>{showDone=!showDone;try{localStorage.setItem('showDone',showDone?'1':'0')}catch(e){}render()};return b}
+const $=s=>document.querySelector(s);
+const fmtD=d=>d?d.split('-').reverse().join('.'):'';
+const money=n=>(Number(n)||0).toLocaleString('uk-UA');
+const PT=['5S1P','5S2P','5S3P','5S4P'];
+function cs(o){if(o.cases)return o.cases;const t=caseType(o),m={};if(PT.includes(t))m[t]=Number(o.qty)||0;return m}
+function qtyOf(o){return PT.reduce((s,t)=>s+(Number(cs(o)[t])||0),0)}
+const cells=o=>PT.reduce((s,t)=>s+(Number(cs(o)[t])||0)*5*Number(t[2]),0);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function tile(k,v){const t=el('div','tile');t.append(el('small','',k),el('b','',v));return t}
+function fld(label,input,cls){const d=el('div','fld'+(cls?' '+cls:''));d.append(el('label','',label),input);return d}
+
+function render(){
+  const cmp=(a,b)=>(a.date||'').localeCompare(b.date||'')||(a.created||0)-(b.created||0);
+  const act=orders.filter(o=>o.status!=='Виконано').sort(cmp), dn=orders.filter(o=>o.status==='Виконано').sort(cmp);
+  const list=act.concat(dn);
+  let need=0,got=0,total=0;
+  act.forEach(o=>{need+=cells(o);got+=Number(o.cellsOrdered)||0;total+=(Number(o.price)||0)*qtyOf(o)});
+  const st=$('#stats');st.textContent='';
+  [[act.length,'активних замовлень'],[money(total),'грн сума'],[need,'елементів потрібно'],[got,'елементів замовлено']].forEach(([v,k])=>{const s=el('div','stat');s.append(el('b','',v),el('small','',k));st.append(s)});
+  renderCases(act,need,got);
+  const box=$('#list');box.textContent='';
+  list.forEach((o,i)=>{
+    if(i===act.length&&dn.length)box.append(doneHead(dn.length));
+    if(o.status==='Виконано'&&!showDone)return;
+    const n=cells(o),g=Number(o.cellsOrdered)||0,s=(Number(o.price)||0)*qtyOf(o);
+    const c=el('div','card'+(o.status==='Виконано'?' ok':''));
+    const h=el('div','head');h.append(el('div','num',i+1),el('div','name',o.client||'—'),el('div','date',fmtD(o.date)));c.append(h);
+    const ch=el('div','chips');
+    [o.model,...PT.filter(t=>(Number(cs(o)[t])||0)>0).map(t=>'🔋 '+t+' × '+cs(o)[t]),o.msgr&&('💬 '+o.msgr),o.status&&('● '+o.status)].filter(Boolean).forEach(t=>ch.append(el('span','chip',t)));c.append(ch);
+    const t=el('div','tiles');t.append(tile('Елементів',n),tile('Кількість',qtyOf(o)+' шт'),tile('Ціна',money(o.price)),tile('Сума',money(s)));c.append(t);
+    const bar=el('div','bar');const fill=el('i',g>=n&&n>0?'full':'');fill.style.width=(n?Math.min(100,g/n*100):0)+'%';bar.append(fill);c.append(bar);
+    c.append(el('div','cap','Потрібно '+n+' · замовлено '+g+(g<n?' · бракує '+(n-g):' ✓')));
+    const fs=el('div','fields');
+    const ce=el('input');ce.type='number';ce.inputMode='numeric';ce.value=g||'';ce.onchange=()=>save(o.id,{cellsOrdered:Number(ce.value)||0});
+    const ne=el('input');ne.value=n;ne.readOnly=true;fs.append(fld('Елементів потрібно',ne),fld('Елементів замовлено',ce));
+    const se=el('select');['','Нове','Виконано'].forEach(x=>{const op=el('option','',x);if(x===(o.status||''))op.selected=true;se.append(op)});se.onchange=()=>save(o.id,{status:se.value});
+    const kn=el('input');kn.value=o.qty||0;kn.readOnly=true;
+    const ke=el('input');ke.type='number';ke.inputMode='numeric';ke.value=o.casesOrdered||'';ke.onchange=()=>save(o.id,{casesOrdered:Number(ke.value)||0});
+    const tsel=PT.map(t=>{const s2=el('select');for(let i=0;i<=20;i++){const op=el('option','',i);op.value=i;if(i===(Number(cs(o)[t])||0))op.selected=true;s2.append(op)}s2.onchange=()=>save(o.id,{cases:Object.assign({},cs(o),{[t]:Number(s2.value)})});return fld('Корпусів '+t+', шт',s2)});
+    const ordSel=PT.filter(t=>(Number(cs(o)[t])||0)>0).map(t=>{const n2=Number(cs(o)[t]);const s3=el('select');for(let i=0;i<=n2;i++){const op=el('option','',i);op.value=i;if(i===Math.min(n2,Number((o.casesOrd||{})[t])||0))op.selected=true;s3.append(op)}s3.onchange=()=>save(o.id,{casesOrd:Object.assign({},o.casesOrd||{},{[t]:Number(s3.value)})});return fld('Замовлено '+t,s3)});
+    const te=el('select');
+    [['','Авто ('+caseType(o)+')'],['5S1P','5S1P'],['5S2P','5S2P'],['5S3P','5S3P'],['5S4P','5S4P']].forEach(([v,t])=>{const op=el('option','',t);op.value=v;if(v===(o.caseType||''))op.selected=true;te.append(op)});
+    if(o.caseType&&!['5S1P','5S2P','5S3P','5S4P'].includes(o.caseType)){const op=el('option','',o.caseType);op.value=o.caseType;op.selected=true;te.append(op)}
+    te.onchange=()=>save(o.id,{caseType:te.value});
+    fs.append(...tsel,...ordSel);
+    fs.append(fld('Статус',se,'w'));
+    const ai=el('input');ai.value=o.adv||'';ai.placeholder='сума';ai.onchange=()=>save(o.id,{adv:ai.value.trim()});
+    const ab=el('button','','Вся сума');ab.onclick=()=>save(o.id,{adv:'вся сума'});
+    const il=el('div','inl');il.append(ai,ab);fs.append(fld('Аванс',il,'w'));
+    c.append(fs);
+    const ac=el('div','acts');
+    if(o.phone){const a=el('a','','📞 '+o.phone);a.href='tel:'+o.phone.replace(/[^+\d]/g,'');ac.append(a)}
+    const eb=el('button','','✏️ Змінити все');eb.onclick=()=>openForm(o);ac.append(eb);
+    c.append(ac);box.append(c);
+  });
+}
+
+async function save(id,patch){
+  if(!db)return;
+  try{await db.doc('orders/'+id).update(patch)}catch(e){$('#msg').textContent='Не вдалося зберегти'}
+}
+function openForm(o){
+  editId=o?o.id:null;
+  const f=$('#f');f.classList.add('on');
+  const v=k=>o&&o[k]!=null?o[k]:'';
+  $('#date').value=o?o.date:new Date().toISOString().slice(0,10);
+  ['client','model','cap','price','adv','phone'].forEach(k=>$('#'+k).value=v(k));
+  const cc=o?cs(o):{};PT.forEach(t=>{$('#c'+t).value=Number(cc[t])||0});
+  
+  
+  
+  $('#msgr').value=v('msgr');$('#status').value=v('status');
+  $('#del').style.display=o?'':'none';
+  f.scrollIntoView({behavior:'smooth'});
+}
+function closeForm(){$('#f').classList.remove('on');editId=null}
+$('#add').onclick=()=>openForm(null);
+$('#cs').onclick=()=>{showCases=!showCases;render()};
+(function(){PT.forEach(t=>{const q=$('#c'+t);for(let i=0;i<=20;i++){const op=el('option','',i);op.value=i;q.append(op)}});
+const ct=document.createElement('select');[['','Авто (за ємністю)'],['5S1P','5S1P'],['5S2P','5S2P'],['5S3P','5S3P'],['5S4P','5S4P']].forEach(([v,t])=>{const op=el('option','',t);op.value=v;ct.append(op)})})();
+$('#cancel').onclick=closeForm;
+$('#del').onclick=async()=>{
+  if(!editId||!db)return;
+  const b=$('#del');
+  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Точно?';return}
+  b.dataset.sure='';b.textContent='Видалити';
+  try{await db.doc('orders/'+editId).delete();closeForm()}catch(e){$('#msg').textContent='Не вдалося видалити'}
+};
+$('#f').onsubmit=async e=>{
+  e.preventDefault();if(!db)return;
+  const data={date:$('#date').value,client:$('#client').value.trim(),model:$('#model').value.trim(),
+    cap:Number($('#cap').value)||0,cases:Object.fromEntries(PT.map(t=>[t,Number($('#c'+t).value)||0])),qty:PT.reduce((s,t)=>s+(Number($('#c'+t).value)||0),0),price:Number($('#price').value)||0,
+    adv:$('#adv').value.trim(),phone:$('#phone').value.trim(),msgr:$('#msgr').value,status:$('#status').value};
+  try{
+    if(editId){await db.doc('orders/'+editId).update(data)}
+    else{data.created=Date.now();data.cellsOrdered=0;await db.collection('orders').add(data)}
+    closeForm();
+  }catch(err){$('#msg').textContent='Не вдалося зберегти'}
+};
+
+(async()=>{
+  const t=setTimeout(()=>{$('#msg').textContent='Дані ще не завантажились…'},10000);
+  try{
+    db=await claude.use('db');
+    if(!db){clearTimeout(t);$('#msg').textContent='Базу даних недоступно. Відкрийте сторінку в застосунку Claude, увійшовши у свій акаунт.';return}
+    db.collection('orders').onSnapshot(s=>{clearTimeout(t);$('#msg').textContent='';orders=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>{clearTimeout(t);$('#msg').textContent='Помилка завантаження'});
+  }catch(e){clearTimeout(t);$('#msg').textContent='Помилка запуску'}
+})();
+</script>
+</body>
+</html>
